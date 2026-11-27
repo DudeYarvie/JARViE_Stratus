@@ -105,7 +105,7 @@ STX|PAYLOAD SIZE|DL_DataRequest|PAYLOAD|16-bit CRC
 
 ***message:*** 0xAB
 
-***16-bit CRC =*** PAYLOAD SIZE + DL_DataRequest + PAYLOAD = 0x0101 **(send LSByte first)**
+***16-bit CRC =*** PAYLOAD SIZE + DL_DataRequest + PAYLOAD =  0x02 + 0x50 + 0x04 + 0xAB = 0x0101 **(send LSByte first)**
 
 ### DL_DataConfirm (51h)
 If a host MCU successfully sends a DL_DataRequest to the modem, the modem will respond with a DL_DataConfirm message.
