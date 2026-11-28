@@ -12,6 +12,7 @@ UNO R3 (default configuration) and ST morpho (optional) connectors.
 </p>
 
 ## Powerline Connection Input Imepdance
+Impedance at DC ~150 Ohms and ~220 Ohms at 86kHz (default high frequency setting of ST7580).
 <p align="center">
   <img width="860" height="700" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/X-NUCLEO-PLM01A1_Powerline_Connector_CN1_Input_Impeadance.png" />
 </p>
