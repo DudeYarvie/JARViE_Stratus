@@ -11,12 +11,6 @@ UNO R3 (default configuration) and ST morpho (optional) connectors.
   <img width="560" height="400" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/X_NUCLEO_PLM01A1.PNG" />
 </p>
 
-## Powerline Connection Input Imepdance
-Impedance at DC ~150 Ohms and ~220 Ohms at 86kHz (default high frequency setting of ST7580).
-<p align="center">
-  <img width="860" height="700" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/X-NUCLEO-PLM01A1_Powerline_Connector_CN1_Input_Impeadance.png" />
-</p>
-
 ## Hardware Setup
 Two or more power line communication (PLC) modems are rquired to create powerline network. A processor must be used to interface with the modem in order to send and receive messages transmitted over the powerline.  The modems serve as a D/A and A/D converter where the analog block interfaces with the powerline and the digital block interfaces with the processor. The setup below shows how to create a powerline network with two NUCLEO-PLM01A1 ST7580 demo boards stacked on top of ST NUCLEO microcontroller development boards. There are two power supplies, one 12VDC supply to power the hardware and another PLM power supply to create the powerline the ST7580 modems will communicate over.
 
@@ -27,6 +21,12 @@ Two or more power line communication (PLC) modems are rquired to create powerlin
 One additional thing to note, in order for the PLM DC supply generating the powerline to stay voltage compliant (i.e. maintain its set voltage and not enter constant-current mode) it must source enough current to the X-NUCLEO-PLM01A1 PLM_CONNECTOR to overcome the input impedance of its analog front-end.  At DC, the input impedance of the PLM01A1 front-end looks like 150 Ohms. So, the DC supply needs to be able to source a minimum current of I = V / 150 Ohms, where V is the voltage set point of the supply.  Two PLM01A1 boards look like a load of 75 Ohms on the line (150 || 150), so the supply needs to be able to source a minimum current of I = V / 75 Ohms.  In general, the supply needs to source a minimum current of,
 
 <p align="center">I = V / (150 / N), where V = supply set voltage, N = number of PLM01A1 boards </p>
+
+### Powerline Connection Input Impedance
+Used an impedance analyzer to measure the input impedance at the demo board powerline connection CN1. Input impedance at DC ~150 Ohms and ~220 Ohms at 86kHz (default high frequency setting of ST7580).
+<p align="center">
+  <img width="860" height="700" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/X-NUCLEO-PLM01A1_Powerline_Connector_CN1_Input_Impeadance.png" />
+</p>
 
 ### Jumpers 
 <p align="center" >
