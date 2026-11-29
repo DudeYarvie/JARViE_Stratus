@@ -22,16 +22,20 @@ One additional thing to note, in order for the PLM DC supply generating the powe
 
 <p align="center">I = V / (150 / N), where V = supply set voltage, N = number of PLM01A1 boards </p>
 
-### Powerline Connection Input Impedance
-Used an impedance analyzer to measure the input impedance at the demo board powerline connection CN1. Input impedance at DC ~150 Ohms, ~220 Ohms at 86kHz (default high frequency setting of ST7580 in PHY configuration register 01h), ~188 Ohms at 72kHz (default low frequency setting of ST7580 in PHY layer configuration register 01h).
-<p align="center">
-  <img width="860" height="700" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/X-NUCLEO-PLM01A1_Powerline_Connector_CN1_Input_Impeadance.png" />
-</p>
-
 ### Jumpers 
 <p align="center" >
   <img width="660" height="500" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/Jumpers.png" />
 </p>
+
+## Hardware Characteristics 
+### Powerline Connection Input Impedance
+An impedance analyzer was used to measure the input impedance at the demo board powerline connection CN1. Input impedance at DC ~150 Ohms, ~220 Ohms at 86kHz (default high frequency setting of ST7580 in PHY configuration register 01h), ~188 Ohms at 72kHz (default low frequency setting of ST7580 in PHY layer configuration register 01h).
+<p align="center">
+  <img width="860" height="700" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/X-NUCLEO-PLM01A1_Powerline_Connector_CN1_Input_Impeadance.png" />
+</p>
+
+### Powerline Source Impedance
+Source impedance of the demo board PLC front-end has not been measured yet.  The demo board and ST7580 datasheets don't provide this info. It needs to be measured in order to approximate the max number of devices that can be placed on a powerline. 
 
 ##  Host-Modem Interface
 All communications between the external host (MCU) and the modem are done over a 3-wire bus shared between the devices.  The bus consists of a half-duplexed UART and a discrete digital signal.  
