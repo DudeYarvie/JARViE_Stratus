@@ -47,7 +47,7 @@ All communications between the external host (MCU) and the modem are done over a
 </p>
 
 ## Host-Modem Communication
-The host can first check if the modem is free/ready to receive commands by driving the T_REQ signal LOW. The modem will respond with a two byte wide status message.  Byte0 will always be 0x3F (preamble) and byte1 will contain modem status information.
+The host can first check if the modem is free/ready to receive commands by driving the T_REQ signal LOW. Once the modem is not busy it will respond with a two byte wide status message.  Byte0 will always be 0x3F (preamble) and byte1 will contain modem status information including whether the modem is currently transmitting or receiving a power line message. 
 
 Byte Index|Bit Index|Description|Available Values 
 |:-:|:-:|:--|:--|
@@ -58,6 +58,8 @@ Byte Index|Bit Index|Description|Available Values
 ||3-4|Active PLC layer|0: PHY layer, 1: DL layer, 2: SS layer, 3: ST7580 not configured|
 ||5|Overcurrent flag|0: no overcurrent event on last transmission, 1: last transmission generated at least one overcurrent event|
 ||6-7|Est. modem temp|0: T < 70 °C (typical), 1: 70 °C < T <100 °C (typical), 2: 100 °C < T < 125 °C (typical), 3: T > 125 °C (typical)|
+
+
 
 # Abbreviations
 |Abbreviation| Description|
