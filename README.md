@@ -58,8 +58,18 @@ Byte Index|Bit Index|Description|Available Values
 ||3-4|Active PLC layer|0: PHY layer, 1: DL layer, 2: SS layer, 3: ST7580 not configured|
 ||5|Overcurrent flag|0: no overcurrent event on last transmission, 1: last transmission generated at least one overcurrent event|
 ||6-7|Est. modem temp|0: T < 70 °C (typical), 1: 70 °C < T <100 °C (typical), 2: 100 °C < T < 125 °C (typical), 3: T > 125 °C (typical)|
+<p align="center">
+  <b>Table.</b> Status Message Description
+</p>
 
+If the communication is possible, the host controller can start sending a local frame (built with STX field equal to 02h) within the TSR delay (200 ms). The T_REQ signal is set to high logic value as
+soon as the first byte (STX field) of the local frame has been sent. If the first byte of the local frame is not received before the TSR delay, the ST7580 ignores it.
 
+<p align="center" >
+  <img width="660" height="500" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/Data_Flow_External_Host_to_Modem.png" />
+</p>
+
+At the end of the data reception on the RXD line, the ST7580 sends an acknowledgement message on the TXD line to inform about the status of the transmission (ACK or NAK) within a TACK interval (40 ms). If the length and the checksum of the local frame are both correct, the ST7580 acknowledges with an ACK character (06h). In other cases, it answers with a NAK character (15h). In case of a NAK response or no acknowledgement from the ST7580 within the TACK time-out, a complete sequence must be restarted to repeat the communication.
 
 # Abbreviations
 |Abbreviation| Description|
