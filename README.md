@@ -1,8 +1,30 @@
 # ST7580 Demo Boards
 The purpose of this repo is to serve as a sort cliff notes for using the ST7580 powerline modem. It is meant to deconvolute the ST datasheets and provide a more clear and consise way to use the modem via the JARVIE Stratus or ST X-NUCLEO-PLM01A1 demo boards.
+
 # Table of Contents
+
+# Abbreviations
+|Abbreviation| Description|
+|:-:|:--|
+|MIB|Management information base|
+|PGA|Programmable gain amplifier|
+|ZC|Zero-crossing|
+|PHY|Physical layer|
+|DL| Data link layer|
+|CRC|Cyclic redundancy check|
+|AES|Advanced encryption standard|
+|UART|Universal asynchronous receiver transmitter|
+|Tic|Inter character timeout|
+|Tack|Acknowledge timeout|
+|Tsr|Service request timeout|
+|SS|Security services|
+|BIO|Basic input output|
+|HI|Host interface, 3-wire bust shared between the host MCU and ST7580 modem|
+|UW|Unique word, a predefined sequence used to mark the start of a physical frame. The physical layer also provides SNR estimation on the received unique word|
+
 # JARViE_Stratus
 Coming Soon! 
+
 # X-NUCLEO-PLM01A1
 The X-NUCLEO-PLM01A1 expansion board for STM32 Nucleo is based on the ST7580 FSK, PSK multi-mode power line networking system-on-chip. It provides an affordable and easy-to-use solution for the development of connectivity applications based on power line communication. It lets you easily evaluate the communication features of the ST7580 based on a DC two-wire link between two boards.
 You can also perform evaluation on an AC power line by connecting the X-NUCLEO-PLM01A1 to an STEVAL-XPLM01CPL board providing effective AC coupling and isolation. The X-NUCLEO-PLM01A1 is interfaced with the STM32 controller via UART and GPIO pins and is compatible with the Arduino
@@ -46,9 +68,29 @@ All communications between the external host (MCU) and the modem are done over a
   <img width="460" height="300" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/Host_modem_interface.PNG" />
 </p>
 
-## Host-Modem Communication
-The host can first check if the modem is free/ready to receive commands by driving the T_REQ signal LOW. Once the modem is not busy it will respond with a two byte wide status message.  Byte0 will always be 0x3F (preamble) and byte1 will contain modem status information including whether the modem is currently transmitting or receiving a power line message. 
+Interface voltage is dictated by voltage applied to modem VIO supply pin, +3.3V or +5V is recommended. Signal HIGH/LOW comply with CMOS logic (VHmin = 0.65xVDDIO, VLmax = 0.35xVDDIO)
 
+UART baud rate is selected after the ST7580 reset, in accordance with the logic states of modem BR0, BR1 pins,
+BR1|BR0|Baudrate (b/s)
+|:-:|:-:|:--|
+|0|0|9600|
+|0|1|19200|
+|1|0|38400|
+|1|1|57600|
+
+## Host-to-Modem Communication Flow
+<p align="center" >
+  <img width="660" height="500" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/Data_Flow_External_Host_to_Modem.png" />
+</p>
+
+First the host controller must pull the T_REQ signal LOW  to signal to the modem that there's an incoming instruction.  Once the modem is not busy it will respond with a two byte wide status message.  Byte0 will always be 0x3F (preamble) and byte1 will contain modem status information including whether the modem is currently transmitting or receiving a power line message. 
+
+If the communication is possible, the host controller can start sending a local frame (built with STX field equal to 02h) within the TSR timeout (200 ms). The T_REQ signal is set to high logic value as
+soon as the first byte (STX field) of the local frame has been sent. If the first byte of the local frame is not received within the TSR timeout, the ST7580 ignores it.
+
+At the end of the data reception on the RXD line, the ST7580 sends an acknowledgement message on the TXD line to inform about the status of the transmission (ACK or NAK) within a TACK interval (40 ms). If the length and the checksum of the local frame are both correct, the ST7580 acknowledges with an ACK character (06h). In other cases, it answers with a NAK character (15h). In case of a NAK response or no acknowledgement from the ST7580 within the TACK timeout, a complete sequence must be restarted to repeat the communication.
+
+### STATUS Message Description
 Byte Index|Bit Index|Description|Available Values 
 |:-:|:-:|:--|:--|
 |0|-|Status message first byte|3Fh|
@@ -62,33 +104,17 @@ Byte Index|Bit Index|Description|Available Values
   <b>Table.</b> Status Message Description
 </p>
 
-If the communication is possible, the host controller can start sending a local frame (built with STX field equal to 02h) within the TSR delay (200 ms). The T_REQ signal is set to high logic value as
-soon as the first byte (STX field) of the local frame has been sent. If the first byte of the local frame is not received before the TSR delay, the ST7580 ignores it.
+### LOCAL Frame
+STX|Length|Command Code|Data|Checksum
+|:-:|:-:|:-:|:-:|:-:|
 
-<p align="center" >
-  <img width="660" height="500" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/Data_Flow_External_Host_to_Modem.png" />
-</p>
-
-At the end of the data reception on the RXD line, the ST7580 sends an acknowledgement message on the TXD line to inform about the status of the transmission (ACK or NAK) within a TACK interval (40 ms). If the length and the checksum of the local frame are both correct, the ST7580 acknowledges with an ACK character (06h). In other cases, it answers with a NAK character (15h). In case of a NAK response or no acknowledgement from the ST7580 within the TACK time-out, a complete sequence must be restarted to repeat the communication.
-
-# Abbreviations
-|Abbreviation| Description|
-|:-:|:--|
-|MIB|Management information base|
-|PGA|Programmable gain amplifier|
-|ZC|Zero-crossing|
-|PHY|Physical layer|
-|DL| Data link layer|
-|CRC|Cyclic redundancy check|
-|AES|Advanced encryption standard|
-|UART|Universal asynchronous receiver transmitter|
-|Tic|Inter character timeout|
-|Tack|Acknowledge timeout|
-|Tsr|Service request timeout|
-|SS|Security services|
-|BIO|Basic input output|
-|HI|Host interface, 3-wire bust shared between the host MCU and ST7580 modem|
-|UW|Unique word, a predefined sequence used to mark the start of a physical frame. The physical layer also provides SNR estimation on the received unique word|
+Field|Byte Length|Value|Description
+|:--|:----|:----|:--|
+|STX|1|02h or 03h|Start of text delimiter|
+|Length|1|0 ... 255|Byte length of data field|
+|Command Code|1|0 ... FFh|Command code|
+|Data|0 ... 255||Data field (255 byte max.)|
+|Checksum|2||The checksum of the local frame is the result of the addition of the elements of the frame, from length up to the last data byte, or up to the command byte if there's no data byte.|
 
 ## Powerline Data Transmission
 Messages can be transmitted on the powerline by wrapping them up in one of the following frame formats. The frame format the ST7580 device will adhere to for sending and receiving messages must be configured by the external host. 
