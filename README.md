@@ -112,7 +112,7 @@ STX|Length|Command Code|Data|Checksum
 Here's a description of each of the frame elements,
 Field|Byte Length|Value|Description
 |:--|:----|:----|:--|
-|STX|1|02h or 03h|Start of text delimiter. Delimiter should be 02h when initially sending the local frame to the modem.  If the modem NAKs the message the host has one opportunity to resend the frame. 03h must be used as the delimiter when resending the local frame.|
+|STX|1|02h or 03h|Start of text delimiter. Delimiter should be 02h when the host is sending a local frame to the modem.  03h is only used when the modem is communicating to the host. It indicates the modem had to resend a message because the host controller failed to acknowledge the initial message.|
 |Length|1|0 ... 255|Byte length of data field|
 |Command Code|1|0 ... FFh|Command code (e.g. DL_DataRequest, MIB_ReadRequest, MIB_WriteRequest, PingRequest, etc.)|
 |Data|0 ... 255||Data field (255 byte max.)|
@@ -122,8 +122,13 @@ Field|Byte Length|Value|Description
 </p>
 
 ## Modem-to-Host Communication Flow
+When the ST7580 needs to transmit data to the host controller, it can do so at any time. It will not preclude the data with any type of request (pull T_REQ signal LOW). The host controller needs to constantly poll for messages on the UART bus. The smaller the time intervals are between polls, the less likely messages from the modem will be missed. The modem will send data to host following the local frame structure. If the length and the checksum of the local frame are both correct, the host controller must send an ACK character (06h) back to the modem within the TACK timeout (40 ms). Else the host controller responds with a NAK character (15h). The modem will re-send the message one time if it receives a NAK response to it's initial data message.
+<p align="center" >
+  <img width="660" height="500" src="https://github.com/DudeYarvie/JARViE_Stratus/blob/main/References/Pics/Data_Flow_Modem_to_Host.png" />
+</p>
 
-## Modem Configuration 
+## Modem Configuration
+
 
 ## Powerline Data Transmission
 Messages are transmitted on the powerline by the modem. A transmission request must be initiated by the host controller using one of the modem's three built-in messaging services: Physical, DataLink, Security Services. The transmission request is wrapped inside a local frame.   The frame's command code selects which of the modem's messaging services to use for the powerline transmission. 
