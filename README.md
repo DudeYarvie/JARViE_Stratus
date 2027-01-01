@@ -128,7 +128,7 @@ When the ST7580 needs to transmit data to the host controller, it can do so at a
 </p>
 
 ## Modem Configuration
-
+At times modem configurations can be written and read 
 
 ## Powerline Data Transmission
 Messages are transmitted on the powerline by the modem. A transmission request must be initiated by the host controller using one of the modem's three built-in messaging services: Physical, DataLink, Security Services. The transmission request is wrapped inside a local frame.   The frame's command code selects which of the modem's messaging services to use for the powerline transmission. 
