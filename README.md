@@ -112,7 +112,7 @@ Field|Byte Length|Value|Description
 |:--|:----|:----|:--|
 |STX|1|02h or 03h|Start of text delimiter|
 |Length|1|0 ... 255|Byte length of data field|
-|Command Code|1|0 ... FFh|Command code|
+|Command Code|1|0 ... FFh|Command code (e.g. DL_DataRequest, MIB_ReadRequest, MIB_WriteRequest, PingRequest, etc.)|
 |Data|0 ... 255||Data field (255 byte max.)|
 |Checksum|2||The checksum of the local frame is the result of the addition of the elements of the frame, from length up to the last data byte, or up to the command byte if there's no data byte.|
 
