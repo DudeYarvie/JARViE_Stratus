@@ -128,7 +128,33 @@ When the ST7580 needs to transmit data to the host controller, it can do so at a
 </p>
 
 ## Modem Configuration
-At times modem configurations can be written and read 
+Modem control and operation is achieved through its management information base (MIB). MIB objects can be directly accessed to write and read their values through dedicated MIB_WriteRequest and MIB_ReadRequest commands wrapped in local frames. 
+
+Here is a list of the MIB objects,
+Index|Name|Factory Default Value|Length (byte)|R/W/E
+|:-:|:-:|:-:|:-:|:-:|
+|00h|Modem configuration|11h|1|R/W|
+|01h|PHY configuration|014FF00119400E15000002359B58h|14|R/W|
+|02h|SS Key|00000000000000000000000000000000h|16|R/W|
+|03h|reserved|00h|1|R|
+|04h|Last data indication|00000000h|4|R|
+|05h|Last TX confirm|0000000000h|5|R|
+|06h|PHY_Data|00000000000000000000h|10|R/E|
+|07h|DL_Data|0000000000000000h|8|R/E|
+|08h|SS_Data|00000000000000000000h|10|R/E|
+|09h|Host interface timeout|C8280Ah|3|R/W|
+|0Ah|Firmware version|00420097h|4|R|
+<p align="center">
+  <b>Table.</b> Management Information Bus Objects
+</p>
+
+Example: The host controller wants to read the modem configuration. 
+
+
+
+
+
+If the modem receives the request successfully, it will respond to the MCU with a DL_DataConfirm message then transmit the equivalent analog modulated message out through it's TX_OUT pin.
 
 ## Powerline Data Transmission
 Messages are transmitted on the powerline by the modem. A transmission request must be initiated by the host controller using one of the modem's three built-in messaging services: Physical, DataLink, Security Services. The transmission request is wrapped inside a local frame.   The frame's command code selects which of the modem's messaging services to use for the powerline transmission. 
