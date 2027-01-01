@@ -104,26 +104,35 @@ Byte Index|Bit Index|Description|Available Values
   <b>Table.</b> Status Message Description
 </p>
 
-### LOCAL Frame
+### LOCAL Frame Structure
+The local frame structure, 
 STX|Length|Command Code|Data|Checksum
 |:-:|:-:|:-:|:-:|:-:|
 
+Here's a description of each of the frame elements,
 Field|Byte Length|Value|Description
 |:--|:----|:----|:--|
-|STX|1|02h or 03h|Start of text delimiter|
+|STX|1|02h or 03h|Start of text delimiter. Delimiter should be 02h when initially sending the local frame to the modem.  If the modem NAKs the message the host has one opportunity to resend the frame. 03h must be used as the delimiter when resending the local frame.|
 |Length|1|0 ... 255|Byte length of data field|
 |Command Code|1|0 ... FFh|Command code (e.g. DL_DataRequest, MIB_ReadRequest, MIB_WriteRequest, PingRequest, etc.)|
 |Data|0 ... 255||Data field (255 byte max.)|
 |Checksum|2||The checksum of the local frame is the result of the addition of the elements of the frame, from length up to the last data byte, or up to the command byte if there's no data byte.|
+<p align="center">
+  <b>Table.</b> Local Frame Field Descriptions
+</p>
+
+## Modem-to-Host Communication Flow
+
+## Modem Configuration 
 
 ## Powerline Data Transmission
-Messages can be transmitted on the powerline by wrapping them up in one of the following frame formats. The frame format the ST7580 device will adhere to for sending and receiving messages must be configured by the external host. 
+Messages are transmitted on the powerline by the modem. A transmission request must be initiated by the host controller using one of the modem's three built-in messaging services: Physical, DataLink, Security Services. The transmission request is wrapped inside a local frame.   The frame's command code selects which of the modem's messaging services to use for the powerline transmission. 
 * Physical (PHY) 
 * DataLink (DL)
 * Security Services (SS)
 
 ### DataLink
-The embedded DL layer hosted in the protocol controller offers framing and error correction services. The external host is allowed to choose the CRC algorithm used (length, endianness, fields involved in calculation) through the modem configuration (0x00) MIB object. The length field is automatically handled by ST7580 and its value is by default equal to the length of payload and CRC fields.
+The embedded DL layer hosted in the modem's protocol controller offers framing and error correction services. The external host is allowed to choose the CRC algorithm used (length, endianness, fields involved in calculation) through the modem configuration (0x00) MIB object. The length field is automatically handled by ST7580 and its value is by default equal to the length of payload and CRC fields.
 
 #### DL_DataRequest (50h)
 Send this command to the ST7580 modem from a host MCU to broadcast a message on the actual powerline.
