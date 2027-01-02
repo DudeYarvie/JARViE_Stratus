@@ -147,11 +147,19 @@ MIB Object|Name|Factory Default Value|Length (byte)|R/W/E
   <b>Table.</b> Management Information Bus Objects
 </p>
 
-MIB objects can be directly accessed to write and read their values through dedicated MIB_WriteRequest and MIB_ReadRequest commands wrapped in a local frame,
+MIB objects can be directly accessed to write and read their values through dedicated MIB_WriteRequest and MIB_ReadRequest commands wrapped in a local frame where the
+* **Command Code** = MIB_ReadRequst (0Ch)
+* **Data** = MIB Object 
+* **Length** = size of MIB Object = 01h (since all MIB objects are 1 byte wide)
+* **Checksum** = Length + MIB_ReadRequest + MIB Object **(16 bits, sent LSByte first)**
+  
 STX|Length|MIB_ReadRequest|MIB Object|Checksum
 |:-:|:-:|:-:|:-:|:-:|
 
-**Example:** The host controller wants to read the modem configuration. 
+STX|Length|MIB_WriteRequest|MIB Object + Data|Checksum
+|:-:|:-:|:-:|:-:|:-:|
+
+**Example:** Read the contents of the modem configuration register using the host controller.
 
 1. Host MCU pulls the T_REQ signal LOW to notify modem of an incoming instruction.
 2. Host MCU waits for two byte status response from the modem.
@@ -163,11 +171,16 @@ STX|Length|MIB_ReadRequest|MIB Object|Checksum
 
 ***16-bit Checksum=*** Length + MIB_ReadRequest + MIB Object = 01h + 0Ch + 00h = 000Dh **(sent LSByte first)**
 
+4. Modem interprets the the read request successfully and responds with an ACK character (06h).
+5. Modem sends a MIB_ReadConfirm message along with the data stored in the modem configuration MIB object,
 
+STX|Length|MIB_ReadConfirm|MIB Object Data|Checksum
+|:-:|:-:|:-:|:-:|:-:|
+|02|01|0D|11|1F 00|
 
+6. Host MCU parses the MIB Object Data.
 
-
-If the modem receives the request successfully, it will respond to the MCU with a DL_DataConfirm message then transmit the equivalent analog modulated message out through it's TX_OUT pin.
+**Example:** Change the contents of the modem configuration register using the host controller.
 
 ## Powerline Data Transmission
 Messages are transmitted on the powerline by the modem. A transmission request must be initiated by the host controller using one of the modem's three built-in messaging services: Physical, DataLink, Security Services. The transmission request is wrapped inside a local frame.   The frame's command code selects which of the modem's messaging services to use for the powerline transmission. 
