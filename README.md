@@ -128,10 +128,9 @@ When the ST7580 needs to transmit data to the host controller, it can do so at a
 </p>
 
 ## Modem Configuration
-Modem control and operation is achieved through its management information base (MIB). MIB objects can be directly accessed to write and read their values through dedicated MIB_WriteRequest and MIB_ReadRequest commands wrapped in local frames. 
-
+Modem control and operation is achieved through its management information base (MIB). 
 Here is a list of the MIB objects,
-Index|Name|Factory Default Value|Length (byte)|R/W/E
+MIB Object|Name|Factory Default Value|Length (byte)|R/W/E
 |:-:|:-:|:-:|:-:|:-:|
 |00h|Modem configuration|11h|1|R/W|
 |01h|PHY configuration|014FF00119400E15000002359B58h|14|R/W|
@@ -148,7 +147,21 @@ Index|Name|Factory Default Value|Length (byte)|R/W/E
   <b>Table.</b> Management Information Bus Objects
 </p>
 
-Example: The host controller wants to read the modem configuration. 
+MIB objects can be directly accessed to write and read their values through dedicated MIB_WriteRequest and MIB_ReadRequest commands wrapped in a local frame,
+STX|Length|MIB_ReadRequest|MIB Object|Checksum
+|:-:|:-:|:-:|:-:|:-:|
+
+**Example:** The host controller wants to read the modem configuration. 
+
+1. Host MCU pulls the T_REQ signal LOW to notify modem of an incoming instruction.
+2. Host MCU waits for two byte status response from the modem.
+3. Host MCU sends the following MIB_ReadRequest to read the modem configuration object within 200 ms of receiving the last modem status byte.
+
+STX|Length|MIB_ReadRequest|MIB Object|Checksum
+|:-:|:-:|:-:|:-:|:-:|
+|02|01|0C|00|0D 00|
+
+***16-bit Checksum=*** Length + MIB_ReadRequest + MIB Object = 01h + 0Ch + 00h = 000Dh **(sent LSByte first)**
 
 
 
